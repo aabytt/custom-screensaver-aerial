@@ -8,6 +8,7 @@ Tested your TV? [Submit a report](https://github.com/aabytt/custom-screensaver-a
 | TV model | webOS | Firmware | Aerial | Idle | Test | SDR | DV | UI | Status | Issue |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 43UR81006LJ | webOS 25 (10) · 10.3.0 | 33.31.10 | 3.0.4 | ✅ | ✅ | ✅ | 🚫 | ✅ | ✅ Works | [#80](../../issues/80) |
+| 65QNED85A6C.BEUFLJP | webOS 25 (10) · 10.3.2 | 33.31.75 | 3.1.1 | ✅ | ➖ | ✅ | 🚫 | ✅ | ✅ Works | [#112](../../issues/112) |
 | 65SM8200PLA | webOS 4 · 4.10.2 | 05.40.97 | 3.1.1 | ➖ | ✅ | ✅ | ➖ | ✅ | ✅ Works | [#108](../../issues/108) |
 | OLED55B42LA | webOS 24 (9) · 9.2.4 | 23.23.30 | 3.3.1 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ Not working | [#109](../../issues/109) |
 | OLED55C1RLA | webOS 6 · 6.5.0 | 03.51.15 | 3.0.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ Works | [#90](../../issues/90) |
