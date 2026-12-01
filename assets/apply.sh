@@ -319,9 +319,10 @@ apply_legacy() {
 VA_ID="$LEGACY_ID"
 VA_DIR="$LEGACY_DIR"
 VA_STAGE="$PLAYER_STAGE"
-# webOS 3.x: the player is a card, not a screenSaver window. webOS 4.x keeps it a screenSaver window.
+# webOS 3.x and 4.x: the player is a card, not a screenSaver window. Only webOS 9 keeps it a
+# screenSaver window.
 VA_FIX=
-if [[ -z "$WEB_ONLY" ]]; then
+if [[ "$WEBOS_MAJOR" != 9 ]]; then
 VA_FIX='s/"defaultWindowType": *"screenSaver"/"defaultWindowType": "card"/'
 fi
 if findmnt "$APP_DIR" >/dev/null && ! cmp -s "$ASSETS_DIR/screensaver-overlay.html" "$APP_DIR/screensaver-overlay.html"; then
