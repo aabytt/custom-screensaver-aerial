@@ -153,6 +153,28 @@ i=$((i + 1))
 sleep 1
 done
 }
+# Alternative way to make SAM reread a manifest, for firmware that has blockSystemApp but no
+# releaseBlockSystemApp (webOS 24 (9.x)): a block can't be undone there and would leave the screensaver
+# unlaunchable until a reboot, so sam_reread uses this instead of blocking. SAM rereads every
+# appinfo.json when configd's profile.blockedAppList changes (seen on webOS 9.2.4: with the assets
+# mounted, SAM reported qml, then web after these two writes, with nothing blocked and SAM not
+# restarted, so running apps stay open). A name no app has is put into the list and the list is
+# put straight back. Only an empty list is nudged, so restoring it means writing [] and there is
+# nothing of LG's or a debloat tool's to lose; nudging a non-empty list would need its original
+# contents written back exactly, which isn't attempted here. The restore is always attempted, even
+# if the first write seemed to fail, since a timed-out write may still have taken effect. A
+# non-empty list, a TV without the setting, or a failed write returns 1 and apply_web falls back
+# to the failed dev install (and, last, a SAM restart). Returns 0 once both writes were confirmed.
+sam_nudge() {
+cfg="luna://com.webos.service.config"
+luna_call "$cfg/getConfigs" '{"configNames":["profile.blockedAppList"]}' '"profile\.blockedAppList": *\[ *\]' || return 1
+nudged=0
+luna_call "$cfg/setConfigs" '{"configs":{"profile.blockedAppList":["aerial.nudge"]}}' '"returnValue": *true' || nudged=1
+sleep 1
+# Restore even if the first write seemed to fail: it may have timed out after taking effect
+luna_call "$cfg/setConfigs" '{"configs":{"profile.blockedAppList":[]}}' '"returnValue": *true' || return 1
+return $nudged
+}
 # SAM caches appinfo.json. Blocking an app and releasing it at once makes SAM reread its
 # manifest (and so see a mounted replacement) without restarting SAM, which closes every
 # running app and on webOS 26 was reported to leave SAM's app registration broken (#50). Same
@@ -164,6 +186,12 @@ done
 # Returns 0 once getAppInfo for $1 matches $2, 2 if the block took but couldn't be released,
 # and 1 otherwise (no block/release, or SAM didn't reread in time).
 sam_reread() {  # app pattern
+# If TV has no releaseBlockSystemApp (webOS 24 (9.x)), a block cannot be undone: nudge instead
+if sam_call releaseBlockSystemApp '{"id":"aerial.probe"}' 'unknown method'; then
+sam_nudge || return 1
+sam_reports "$1" "$2"
+return
+fi
 force=
 if grep -q '"forceBlockSystemApp"' "$BLOCK_SCHEMA" 2>/dev/null; then
 force=',"forceBlockSystemApp":false'
@@ -470,7 +498,7 @@ fi
 # ---- revert ----------------------------------------------------------------------------------------------
 # Everything below undoes an apply. Nothing on flash is written and the autostart link is left
 # alone, so with autostart on the stock screensaver is back only until the next boot.
-# The "type" of the manifest that is on flash again ("flutter" on webOS 25/26, "qml" on older ones)
+# The "type" of the manifest that is on flash again ("flutter" on webOS 25/26, "qml" on older ones, webOS 9 included)
 stock_type() {  # app dir
 sed -n 's/.*"type" *: *"\([^"]*\)".*/\1/p' "$1/appinfo.json" 2>/dev/null | head -n 1
 }
@@ -583,12 +611,16 @@ WEB_ONLY=1
 elif [[ "$WEBOS_MAJOR" = 3 && -n "$WEBOS_MINOR" && "$WEBOS_MINOR" -ge 5 ]] 2>/dev/null; then
 WEB_ONLY=1
 fi
+# webOS 9 still has the QML stock screensaver, but is treated like webOS 10/11 (25/26): the whole app
+# directory is replaced with the web app (see the Flutter branch below).
+WEB_APP=
+[[ "$WEBOS_MAJOR" = 9 ]] && WEB_APP=1
 # A QML screensaver an earlier install mounted would stay underneath
-if [[ -n "$WEB_ONLY" ]] && findmnt "$MOUNT_TARGET" >/dev/null 2>&1; then
+if [[ -n "$WEB_ONLY$WEB_APP" ]] && findmnt "$MOUNT_TARGET" >/dev/null 2>&1; then
 umount -l "$MOUNT_TARGET" || true
 fi
 
-if [[ -z "$WEB_ONLY" && -f "$MOUNT_TARGET" ]]; then
+if [[ -z "$WEB_ONLY" && -z "$WEB_APP" && -f "$MOUNT_TARGET" ]]; then
 if ! findmnt "$MOUNT_TARGET"; then
 mount --bind "$QML_PATH" "$MOUNT_TARGET"
 echo "[+] Enabled succesfully" >&2
@@ -613,11 +645,12 @@ if [[ -n "$WEB_ONLY" ]] || grep -q '"type" *: *"native_builtin"' "$APP_DIR/appin
 apply_legacy
 exit 0
 fi
-# webOS 25 and 26 (10.x/11.x): the stock screensaver is a Flutter app and QML apps can't be
-# launched, so replace the whole app directory with assets/, which holds a web app (appinfo.json +
-# web-screensaver.html) next to the settings, videos and locales it reads. The watcher switches
-# notifications back on after the screensaver (#46), and ends by itself if this is unmounted.
-if grep -q '"type" *: *"flutter"' "$APP_DIR/appinfo.json" 2>/dev/null || findmnt "$APP_DIR" >/dev/null; then
+# webOS 25 and 26 (10.x/11.x), and webOS 9 treated the same: the stock screensaver is a Flutter app
+# (QML on 9) and QML apps can't be launched, so replace the whole app directory with assets/, which
+# holds a web app (appinfo.json + web-screensaver.html) next to the settings, videos and locales it
+# reads. The watcher switches notifications back on after the screensaver (#46), and ends by itself
+# if this is unmounted.
+if [[ -n "$WEB_APP" ]] || grep -q '"type" *: *"flutter"' "$APP_DIR/appinfo.json" 2>/dev/null || findmnt "$APP_DIR" >/dev/null; then
 if findmnt "$APP_DIR" >/dev/null && ! [[ "$ASSETS_DIR" -ef "$APP_DIR" ]]; then
 # Mounted, but not this assets/: installing an update can replace the app folder, and the
 # mount would keep serving the old one until a reboot. -l also takes mounts inside it along.
