@@ -714,6 +714,12 @@ function luna(uri, params) {
     });
 }
 
+// webOS 9: the page opens as a card window, so tvpowerd stays at "Screen Saver Ready"
+luna("luna://com.webos.service.tv.systemproperty/getSystemInfo", { keys: ["sdkVersion"] }).then(function (r) {
+    if (r && /^9\./.test(String(r.sdkVersion || "")) && window.PalmSystem && PalmSystem.setWindowProperty) {
+        try { PalmSystem.setWindowProperty("_WEBOS_WINDOW_TYPE", "_WEBOS_WINDOW_TYPE_SCREENSAVER"); } catch (e) {}
+    }
+});
 // An unavailable or malformed decoder response is UNKNOWN, not confirmation that
 // the decoder is free. The clock rechecks periodically rather than steal another
 // app's decoder. Live TV reservations remain exempt (#62).
