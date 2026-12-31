@@ -21,6 +21,7 @@ Tested your TV? [Submit a report](https://github.com/aabytt/custom-screensaver-a
 | OLED55CX3LA | webOS 5 · 5.6.2 | 04.64.00 | 3.0.4 | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ Not working | [#85](../../issues/85) |
 | OLED65C1PUB | webOS 6 · 6.5.3 | 03.53.45 | 3.1.1 | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ Works | [#119](../../issues/119) |
 | OLED65C36LC | webOS 26 (11) · 11.2.0 | 43.21.71 | 3.0.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ Works | [#84](../../issues/84) |
+| OLED65C57LA.DEUQLJP | webOS 26 (11) · 11.2.0 | 43.21.77 | 3.1.1 | ❌ | ✅ | ➖ | ➖ | ✅ | ❌ Not working | [#121](../../issues/121) |
 | OLED65CXRLA | webOS 5 · 5.3.0 | 04.30.58 | 3.0.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ Works | [#79](../../issues/79) |
 | OLED65G64LW.DDRQLJP | webOS 26 (11) · 11.2.0 | 43.21.98 | 3.0.4 | ✅ | ✅ | ➖ | ✅ | ✅ | ✅ Works | [#87](../../issues/87) |
 | OLED65G69LS | webOS 26 (11) · 11.2.0 | 43.21.79 | 3.0.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ Works | [#96](../../issues/96) |

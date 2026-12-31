@@ -13,6 +13,7 @@ issue,tv_model,webos,webos_full,firmware,aerial,idle_start,app_test,sdr,dolby_vi
 85,OLED55CX3LA,webOS 5,5.6.2,04.64.00,3.0.4,Doesn't work,Doesn't work,Doesn't work,Doesn't work,Works,Not working,"Pressing test takes a couple secs and reports “sucess!”, but nothing happens. After uninstalling the app, the original screensaver no longer triggers. Any ideas?"
 119,OLED65C1PUB,webOS 6,6.5.3,03.53.45,3.1.1,Works,Works,Not tested,Works,Works,Works,Everything seems to works great.
 84,OLED65C36LC,webOS 26 (11),11.2.0,43.21.71,3.0.4,Works,Works,Works,Works,Works,Works,
+121,OLED65C57LA.DEUQLJP,webOS 26 (11),11.2.0,43.21.77,3.1.1,Doesn't work,Works,Not tested,Not tested,Works,Not working,"Screensaver starts on idle but only the clock on black screen. Videos are not loading through. In app test works ok, although with a message “start request accepted; aerial playback not verified”"
 79,OLED65CXRLA,webOS 5,5.3.0,04.30.58,3.0.4,Works,Works,Works,Works,Works,Works,
 87,OLED65G64LW.DDRQLJP,webOS 26 (11),11.2.0,43.21.98,3.0.4,Works,Works,Not tested,Works,Works,Works,
 96,OLED65G69LS,webOS 26 (11),11.2.0,43.21.79,3.0.4,Works,Works,Works,Works,Works,Works,
